@@ -1,0 +1,6 @@
+{{/*
+  Return related pages in display order. Sites may override this partial to
+  customize selection without copying page.html. The caller applies the
+  related_content_limit and renders the list.
+*/}}
+{{- return (.Site.RegularPages.Related .) -}}

@@ -254,6 +254,21 @@ The recommended setup preserves and improves on the old tag-based behavior by in
 - `includeNewer = true` allows newer posts to be suggested (Hugo excludes them by default).
 - Each `[[related.indices]]` `weight` controls how much that field contributes to the relevance score.
 
+#### Custom related-post selection
+
+To customize selection without overriding `page.html`, create
+`layouts/_partials/func/related-posts.html` in your site. The partial receives
+the current page and must return a collection of pages in display order:
+
+```go-html-template
+{{- return (.Site.RegularPages.Related .) -}}
+```
+
+The example above preserves the default selection. Your override can filter or
+reorder the results before returning them. The theme applies
+`related_content_limit` after selection and renders the existing related-post
+HTML. `showRelatedPosts` still controls whether the section is displayed.
+
 ### Table of Contents Panel
 
 When `toc = true` (the default), a list-style button appears in the navbar on pages that have headings or list pages that have posts. Clicking it opens a slide-out panel on the left side of the viewport.

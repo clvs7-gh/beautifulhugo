@@ -43,7 +43,7 @@
         {{ end }}
 
         {{ if $.Param "showRelatedPosts" }}
-          {{- $related := .Site.RegularPages.Related . }}
+          {{- $related := partial "func/related-posts.html" . }}
           {{- $num_to_show := $.Param "related_content_limit" | default 5 }}
           {{- with first $num_to_show $related }}
             <h4 class="see-also">{{ i18n "seeAlso" }}</h4>
