@@ -39,13 +39,30 @@ Based on hugo-easy-gallery by Li-Wen Yip: https://github.com/liwenyip/hugo-easy-
     {{- $src = print $pageRel $src }}
   {{- end }}
 {{- end }}
+{{- $lazyImage := .Page.Params.lazy_body_images -}}
+{{- $lazyConfig := false -}}
+{{- if and $lazyImage (strings.HasPrefix $thumb "/img/") -}}
+  {{- $file := printf "static/%s" (strings.TrimPrefix "/" $thumb) -}}
+  {{- if fileExists $file -}}
+    {{- $imgConfig := images.Config $file -}}
+    {{- $lazyConfig = dict "Width" $imgConfig.Width "Height" $imgConfig.Height -}}
+    {{- if eq $thumb $src -}}
+      {{- if not $size -}}
+        {{- $size = printf "%dx%d" $imgConfig.Width $imgConfig.Height -}}
+      {{- else if findRE `^[1-9][0-9]*x[1-9][0-9]*$` $size -}}
+        {{- $parts := split $size "x" -}}
+        {{- $lazyConfig = dict "Width" (index $parts 0) "Height" (index $parts 1) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 <div class="box fancy-figure caption-position-{{ .Get "caption-position" | default "bottom" }}{{ with .Get "caption-effect" }} caption-effect-{{.}}{{end}}{{ with .Get "class" }} {{ . }}{{ end }}" {{ with .Get "width" }}style="max-width:{{.}}"{{end}}>
   <figure {{- with .Get "class" }} class="{{.}}"{{ end }} itemprop="associatedMedia" itemscope itemtype="https://schema.org/ImageObject">
     {{- $imgStyle := slice }}
     {{- if .Parent }}{{ $imgStyle = $imgStyle | append (printf "background-image: url('%s');" $thumb) }}{{ end }}
     {{- with $background }}{{ $imgStyle = $imgStyle | append (printf "background-color: %s;" .) }}{{ end }}
     <div class="img"{{ with $imgStyle }} style="{{ delimit . " " | safeCSS }}"{{ end }}{{ with $size }} data-size="{{.}}"{{ end }}>
-      <img itemprop="thumbnail" src="{{ $thumb }}" {{ with $srcset }}srcset="{{ . }}" sizes="(max-width: 768px) 100vw, 768px" {{ end }}{{ with .Get "alt" | default (.Get "caption") | default $thumb }}alt="{{.}}"{{ end }}/><!-- <img> hidden if in .gallery -->
+      <img{{ if $lazyImage }} loading="lazy"{{ end }}{{ with $lazyConfig }} width="{{ .Width }}" height="{{ .Height }}" style="height:auto"{{ end }} itemprop="thumbnail" src="{{ $thumb }}" {{ with $srcset }}srcset="{{ . }}" sizes="(max-width: 768px) 100vw, 768px" {{ end }}{{ with .Get "alt" | default (.Get "caption") | default $thumb }}alt="{{.}}"{{ end }}/><!-- <img> hidden if in .gallery -->
     </div>
     {{- with $src }}
     {{- $width := "" }}
